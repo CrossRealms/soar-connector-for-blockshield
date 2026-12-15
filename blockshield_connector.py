@@ -74,12 +74,21 @@ class BlockShieldConnector(BaseConnector):
     def _make_rest_call(self, endpoint, action_result, method="get", params=None, data=None, *, log_payloads=False):
         """
         Helper function to make REST calls to the BlockShield API.
+
+        Set log_payloads=True only for calls whose request params, request body and response body
+        hold no secrets (credentials, tokens); they are then written to the debug log.
         """
         url = f"{self._base_url.rstrip('/')}/{endpoint.lstrip('/')}"
         self.debug_print(f"Making REST call to: {url}")
+        if log_payloads:
+            self.debug_print(f"REST call {method.upper()} {url} request params:", params)
+            self.debug_print(f"REST call {method.upper()} {url} request body:", data)
 
         try:
             response = self._session.request(method=method, url=url, params=params, json=data, timeout=self._timeout)
+            self.debug_print(f"REST call {method.upper()} {url} returned status {response.status_code}")
+            if log_payloads:
+                self.debug_print(f"REST call {method.upper()} {url} response body:", response.text)
 
             # Process response
             if 200 <= response.status_code < 300:
@@ -103,6 +112,7 @@ class BlockShieldConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, error_message), None
 
         except Exception as e:
+            self.debug_print(f"REST call {method.upper()} {url} failed: {e}")
             return action_result.set_status(phantom.APP_ERROR, BLOCKSHIELD_ERR_REST_CALL.format(error=e)), None
 
     def _handle_test_connectivity(self, param):
@@ -134,7 +144,7 @@ class BlockShieldConnector(BaseConnector):
         if not ip:
             return action_result.set_status(phantom.APP_ERROR, BLOCKSHIELD_ERR_MISSING_PARAM.format(param="ip"))
 
-        ret_val, response = self._make_rest_call(BLOCKSHIELD_IPINFO_ENDPOINT, action_result, params={"ip": ip})
+        ret_val, response = self._make_rest_call(BLOCKSHIELD_IPINFO_ENDPOINT, action_result, params={"ip": ip}, log_payloads=True)
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -158,7 +168,7 @@ class BlockShieldConnector(BaseConnector):
 
         data = self._add_optional_fields({"domains": domains, "source": source}, param, ("description",))
 
-        ret_val, response = self._make_rest_call(BLOCKSHIELD_BULK_DOMAINS_ENDPOINT, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call(BLOCKSHIELD_BULK_DOMAINS_ENDPOINT, action_result, method="post", data=data, log_payloads=True)
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -182,7 +192,7 @@ class BlockShieldConnector(BaseConnector):
 
         data = self._add_optional_fields({"ips": ips, "source": source}, param, ("subnet", "reported_by", "description"))
 
-        ret_val, response = self._make_rest_call(BLOCKSHIELD_BULK_IPS_ENDPOINT, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call(BLOCKSHIELD_BULK_IPS_ENDPOINT, action_result, method="post", data=data, log_payloads=True)
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -206,7 +216,7 @@ class BlockShieldConnector(BaseConnector):
 
         data = self._add_optional_fields({"urls": urls, "source": source}, param, ("description",))
 
-        ret_val, response = self._make_rest_call(BLOCKSHIELD_BULK_URLS_ENDPOINT, action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call(BLOCKSHIELD_BULK_URLS_ENDPOINT, action_result, method="post", data=data, log_payloads=True)
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
