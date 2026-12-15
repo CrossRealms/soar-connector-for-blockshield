@@ -13,10 +13,6 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 
-# Defaults
-BLOCKSHIELD_DEFAULT_TIMEOUT = 30
-BLOCKSHIELD_DEFAULT_SUBNET = 32
-
 # API endpoints
 BLOCKSHIELD_CONNECTIVITY_ENDPOINT = "/v1/login"
 BLOCKSHIELD_IPINFO_ENDPOINT = "/v1/ipinfo"

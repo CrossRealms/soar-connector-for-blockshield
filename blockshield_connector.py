@@ -23,8 +23,6 @@ from blockshield_consts import (
     BLOCKSHIELD_BULK_IPS_ENDPOINT,
     BLOCKSHIELD_BULK_URLS_ENDPOINT,
     BLOCKSHIELD_CONNECTIVITY_ENDPOINT,
-    BLOCKSHIELD_DEFAULT_SUBNET,
-    BLOCKSHIELD_DEFAULT_TIMEOUT,
     BLOCKSHIELD_ERR_CONNECTIVITY_TEST,
     BLOCKSHIELD_ERR_INVALID_TIMEOUT,
     BLOCKSHIELD_ERR_MISSING_CONFIG,
@@ -51,7 +49,7 @@ class BlockShieldConnector(BaseConnector):
         super().__init__()
         self._session = None
         self._base_url = None
-        self._timeout = BLOCKSHIELD_DEFAULT_TIMEOUT
+        self._timeout = None
 
     @staticmethod
     def _parse_list_param(value):
@@ -60,7 +58,20 @@ class BlockShieldConnector(BaseConnector):
         """
         return [item.strip() for item in (value or "").split(",") if item.strip()]
 
-    def _make_rest_call(self, endpoint, action_result, method="get", params=None, data=None):
+    @staticmethod
+    def _add_optional_fields(data, param, keys):
+        """
+        Copy optional action parameters into the request body only when they were provided.
+        A missing key or a None value means "not provided"; any other value, including an
+        empty or whitespace-only string, is sent as-is.
+        """
+        for key in keys:
+            value = param.get(key)
+            if value is not None:
+                data[key] = value
+        return data
+
+    def _make_rest_call(self, endpoint, action_result, method="get", params=None, data=None, *, log_payloads=False):
         """
         Helper function to make REST calls to the BlockShield API.
         """
@@ -141,12 +152,11 @@ class BlockShieldConnector(BaseConnector):
 
         domains = self._parse_list_param(param.get("domains"))
         source = param.get("source")
-        description = param.get("description")
 
         if not domains or not source:
             return action_result.set_status(phantom.APP_ERROR, BLOCKSHIELD_ERR_MISSING_PARAMS.format(list_param="domains"))
 
-        data = {"domains": domains, "source": source, "description": description}
+        data = self._add_optional_fields({"domains": domains, "source": source}, param, ("description",))
 
         ret_val, response = self._make_rest_call(BLOCKSHIELD_BULK_DOMAINS_ENDPOINT, action_result, method="post", data=data)
 
@@ -166,14 +176,11 @@ class BlockShieldConnector(BaseConnector):
 
         ips = self._parse_list_param(param.get("ips"))
         source = param.get("source")
-        subnet = param.get("subnet", BLOCKSHIELD_DEFAULT_SUBNET)
-        reported_by = param.get("reported_by", "")
-        description = param.get("description")
 
         if not ips or not source:
             return action_result.set_status(phantom.APP_ERROR, BLOCKSHIELD_ERR_MISSING_PARAMS.format(list_param="ips"))
 
-        data = {"ips": ips, "source": source, "subnet": subnet, "reported_by": reported_by, "description": description}
+        data = self._add_optional_fields({"ips": ips, "source": source}, param, ("subnet", "reported_by", "description"))
 
         ret_val, response = self._make_rest_call(BLOCKSHIELD_BULK_IPS_ENDPOINT, action_result, method="post", data=data)
 
@@ -193,12 +200,11 @@ class BlockShieldConnector(BaseConnector):
 
         urls = self._parse_list_param(param.get("urls"))
         source = param.get("source")
-        description = param.get("description")
 
         if not urls or not source:
             return action_result.set_status(phantom.APP_ERROR, BLOCKSHIELD_ERR_MISSING_PARAMS.format(list_param="urls"))
 
-        data = {"urls": urls, "source": source, "description": description}
+        data = self._add_optional_fields({"urls": urls, "source": source}, param, ("description",))
 
         ret_val, response = self._make_rest_call(BLOCKSHIELD_BULK_URLS_ENDPOINT, action_result, method="post", data=data)
 
@@ -226,7 +232,7 @@ class BlockShieldConnector(BaseConnector):
             return self.set_status(phantom.APP_ERROR, BLOCKSHIELD_ERR_MISSING_CONFIG)
 
         try:
-            self._timeout = int(config.get("timeout", BLOCKSHIELD_DEFAULT_TIMEOUT))
+            self._timeout = int(config.get("timeout"))
         except (TypeError, ValueError):
             return self.set_status(phantom.APP_ERROR, BLOCKSHIELD_ERR_INVALID_TIMEOUT)
         if self._timeout <= 0:
