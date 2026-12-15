@@ -1,8 +1,8 @@
-# BlockShield
+# BlockShield's SOAR Connector
 
-Publisher: CrossRealms <br>
+Publisher: CrossRealms International <br>
 Connector Version: 1.0.1 <br>
-Product Vendor: CrossRealms <br>
+Product Vendor: CrossRealms International <br>
 Product Name: BlockShield <br>
 Minimum Product Version: 8.7.0.232
 
@@ -155,7 +155,7 @@ by Splunk SOAR. If the **base_url** specifies a different port, that port must b
 
 ### Configuration variables
 
-This table lists the configuration variables required to operate BlockShield. These variables are specified when configuring a BlockShield asset in Splunk SOAR.
+This table lists the configuration variables required to operate BlockShield's SOAR Connector. These variables are specified when configuring a BlockShield asset in Splunk SOAR.
 
 VARIABLE | REQUIRED | TYPE | DESCRIPTION
 -------- | -------- | ---- | -----------

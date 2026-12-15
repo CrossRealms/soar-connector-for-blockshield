@@ -1,14 +1,14 @@
 {
     "appid": "1b933e9c-6872-4ad3-b2f7-e9b4d4c07bfd",
-    "name": "BlockShield",
+    "name": "BlockShield's SOAR Connector",
     "description": "Retrieve threat intelligence about IP addresses and submit domains, IPs and URLs to the BlockShield blocklist",
     "type": "network security",
-    "product_vendor": "CrossRealms",
+    "product_vendor": "CrossRealms International",
     "logo": "logo.svg",
     "logo_dark": "logo_dark.svg",
     "product_name": "BlockShield",
     "product_version_regex": ".*",
-    "publisher": "CrossRealms",
+    "publisher": "CrossRealms International",
     "contributors": [
         {
             "name": "Ahmed Mohamed Hawater"
@@ -17,7 +17,7 @@
     "license": "Copyright (c) 2025-2026 Splunk Inc.",
     "app_version": "1.0.1",
     "latest_tested_versions": [
-        "BlockShield API v1.0, October 2026"
+        "BlockShield API v1.0, December 2026"
     ],
     "utctime_updated": "2026-09-30T22:15:21.752982Z",
     "package_name": "phantom_blockshield",
@@ -27,9 +27,6 @@
     "python_version": "3.13",
     "fips_compliant": true,
     "app_wizard_version": "1.0.0",
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     },
