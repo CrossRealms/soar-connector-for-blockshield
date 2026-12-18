@@ -118,10 +118,7 @@ A common pattern chains the two kinds of action:
 1. **get ip info** on `artifact:*.cef.sourceAddress`.
 1. A **Filter** block that keeps the results where BlockShield reports the IP address as malicious.
 1. Optionally, a **Prompt** block that asks an analyst to confirm.
-1. **add bulk ips** with the IP addresses that passed. Use the filter block's data path, for
-   example `filtered-data:filter_1:condition_1:get_ip_info_1:action_result.parameter.ip`, so only
-   those IP addresses are submitted. To send them in one request, join them with a **Format**
-   block first, as shown above.
+1. **add bulk ips** with the IP addresses, comma separated, that were confirmed by the analyst
 
 ### Running Actions Outside a Playbook
 

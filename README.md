@@ -128,10 +128,7 @@ A common pattern chains the two kinds of action:
 1. **get ip info** on `artifact:*.cef.sourceAddress`.
 1. A **Filter** block that keeps the results where BlockShield reports the IP address as malicious.
 1. Optionally, a **Prompt** block that asks an analyst to confirm.
-1. **add bulk ips** with the IP addresses that passed. Use the filter block's data path, for
-   example `filtered-data:filter_1:condition_1:get_ip_info_1:action_result.parameter.ip`, so only
-   those IP addresses are submitted. To send them in one request, join them with a **Format**
-   block first, as shown above.
+1. **add bulk ips** with the IP addresses, comma separated, that were confirmed by the analyst
 
 ### Running Actions Outside a Playbook
 
@@ -210,9 +207,9 @@ action_result.status | string | | success failed |
 action_result.message | string | | Successfully retrieved info for IP 8.8.8.8 |
 action_result.summary.ip | string | `ip` | 8.8.8.8 |
 action_result.data.\*.isblocked | boolean | | True False |
-action_result.data.\*.abuseipdb.info | string | | {"abuseConfidenceScore": 0, "countryCode": "US", "isp": "Google LLC", ...} |
-action_result.data.\*.virustotal | string | | {"data": {"attributes": {"last_analysis_stats": {...}, "reputation": 543, ...}}} |
-action_result.data.\*.bgpview | string | | {"status": "ok", "data": {"prefixes": [...], "rir_allocation": {...}, "ptr_record": "dns.google", ...}} |
+action_result.data.\*.abuseipdb.info | string | | JSON-parsable string, e.g. {"abuseConfidenceScore": 0, "countryCode": "US", "isp": "Google LLC", ...} |
+action_result.data.\*.virustotal | string | | JSON-parsable string, e.g. {"data": {"attributes": {"last_analysis_stats": {...}, "reputation": 543, ...}}} |
+action_result.data.\*.bgpview | string | | JSON-parsable string, e.g. {"status": "ok", "data": {"prefixes": [...], "rir_allocation": {...}, "ptr_record": "dns.google", ...}} |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -227,7 +224,7 @@ Read only: **False**
 
 PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 --------- | -------- | ----------- | ---- | --------
-**domains** | required | Comma-separated list of domains to submit | string | `domain` |
+**domains** | required | Comma-separated list of domains to submit, like domain1, domain2, domain3 (no square brackets) | string | `domain` |
 **source** | required | Source of the domains (e.g. ThreatFeed, SOC) | string | |
 **description** | optional | Optional description | string | |
 
@@ -258,7 +255,7 @@ Read only: **False**
 
 PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 --------- | -------- | ----------- | ---- | --------
-**ips** | required | Comma-separated list of IP addresses to submit | string | `ip` |
+**ips** | required | Comma-separated list of IP addresses to submit, like ip1, ip2, ip3 (no square brackets) | string | `ip` |
 **source** | required | Source of the IP addresses (e.g. ThreatFeed, SOC) | string | |
 **subnet** | optional | Subnet mask | numeric | |
 **reported_by** | optional | Name of the person or system reporting | string | |
@@ -293,7 +290,7 @@ Read only: **False**
 
 PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 --------- | -------- | ----------- | ---- | --------
-**urls** | required | Comma-separated list of URLs to submit | string | `url` |
+**urls** | required | Comma-separated list of URLs to submit, like url1, url2, url3 (no square brackets) | string | `url` |
 **source** | required | Source of the URLs (e.g. ThreatFeed, SOC) | string | |
 **description** | optional | Optional description | string | |
 

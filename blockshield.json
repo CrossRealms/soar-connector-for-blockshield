@@ -143,21 +143,21 @@
                     "data_path": "action_result.data.*.abuseipdb.info",
                     "data_type": "string",
                     "example_values": [
-                        "{\"abuseConfidenceScore\": 0, \"countryCode\": \"US\", \"isp\": \"Google LLC\", ...}"
+                        "JSON-parsable string, e.g. {\"abuseConfidenceScore\": 0, \"countryCode\": \"US\", \"isp\": \"Google LLC\", ...}"
                     ]
                 },
                 {
                     "data_path": "action_result.data.*.virustotal",
                     "data_type": "string",
                     "example_values": [
-                        "{\"data\": {\"attributes\": {\"last_analysis_stats\": {...}, \"reputation\": 543, ...}}}"
+                        "JSON-parsable string, e.g. {\"data\": {\"attributes\": {\"last_analysis_stats\": {...}, \"reputation\": 543, ...}}}"
                     ]
                 },
                 {
                     "data_path": "action_result.data.*.bgpview",
                     "data_type": "string",
                     "example_values": [
-                        "{\"status\": \"ok\", \"data\": {\"prefixes\": [...], \"rir_allocation\": {...}, \"ptr_record\": \"dns.google\", ...}}"
+                        "JSON-parsable string, e.g. {\"status\": \"ok\", \"data\": {\"prefixes\": [...], \"rir_allocation\": {...}, \"ptr_record\": \"dns.google\", ...}}"
                     ]
                 },
                 {
@@ -189,7 +189,7 @@
             "read_only": false,
             "parameters": {
                 "domains": {
-                    "description": "Comma-separated list of domains to submit",
+                    "description": "Comma-separated list of domains to submit, like domain1, domain2, domain3 (no square brackets)",
                     "data_type": "string",
                     "required": true,
                     "primary": true,
@@ -315,7 +315,7 @@
             "read_only": false,
             "parameters": {
                 "ips": {
-                    "description": "Comma-separated list of IP addresses to submit",
+                    "description": "Comma-separated list of IP addresses to submit, like ip1, ip2, ip3 (no square brackets)",
                     "data_type": "string",
                     "required": true,
                     "primary": true,
@@ -468,7 +468,7 @@
             "read_only": false,
             "parameters": {
                 "urls": {
-                    "description": "Comma-separated list of URLs to submit",
+                    "description": "Comma-separated list of URLs to submit, like url1, url2, url3 (no square brackets)",
                     "data_type": "string",
                     "required": true,
                     "primary": true,
