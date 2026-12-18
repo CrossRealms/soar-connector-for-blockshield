@@ -13,6 +13,8 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 
+import traceback
+
 import phantom.app as phantom
 import requests
 from phantom.action_result import ActionResult
@@ -57,6 +59,37 @@ class BlockShieldConnector(BaseConnector):
         Split a comma-separated action parameter into a list of non-empty, stripped values.
         """
         return [item.strip() for item in (value or "").split(",") if item.strip()]
+
+    @staticmethod
+    def _format_error_detail(value):
+        """
+        Turn an error payload (string, dict, or a list of validation errors such as
+        {"loc": [...], "msg": "..."}) into a readable string.
+        """
+        if not isinstance(value, list):
+            return str(value)
+        parts = []
+        for item in value:
+            if isinstance(item, dict) and item.get("msg") is not None:
+                loc = item.get("loc")
+                loc_text = ".".join(str(part) for part in loc) if isinstance(loc, (list, tuple)) else ""
+                parts.append(f"{loc_text}: {item['msg']}" if loc_text else str(item["msg"]))
+            else:
+                parts.append(str(item))
+        return "; ".join(parts)
+
+    @classmethod
+    def _extract_error(cls, resp_json):
+        """
+        Read the error text from a parsed error response body, checking 'error' and then 'detail'.
+        Falls back to 'Unknown error' only when neither key exists. Non-dict bodies are stringified.
+        """
+        if not isinstance(resp_json, dict):
+            return str(resp_json)
+        for key in ("error", "detail"):
+            if resp_json.get(key) is not None:
+                return cls._format_error_detail(resp_json[key])
+        return "Unknown error"
 
     @staticmethod
     def _add_optional_fields(data, param, keys):
@@ -104,7 +137,7 @@ class BlockShieldConnector(BaseConnector):
             if response.text:
                 try:
                     resp_json = response.json()
-                    error = resp_json.get("error", "Unknown error") if isinstance(resp_json, dict) else resp_json
+                    error = self._extract_error(resp_json)
                 except ValueError:
                     error = response.text
                 error_message = BLOCKSHIELD_ERR_SERVER_DETAILS.format(code=response.status_code, error=error)
@@ -280,7 +313,13 @@ class BlockShieldConnector(BaseConnector):
         action = self.get_action_identifier()
 
         if action in action_mapping:
-            return action_mapping[action](param)
+            try:
+                return action_mapping[action](param)
+            except Exception as e:
+                self.debug_print(f"Action {action} failed: {e}\n{traceback.format_exc()}")
+                results = self.get_action_results()
+                action_result = results[-1] if results else self.add_action_result(ActionResult(dict(param)))
+                return action_result.set_status(phantom.APP_ERROR, str(e))
 
         action_result = self.add_action_result(ActionResult(dict(param)))
         return action_result.set_status(phantom.APP_ERROR, BLOCKSHIELD_ERR_UNKNOWN_ACTION.format(action=action))
